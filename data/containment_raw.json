@@ -1,0 +1,113 @@
+[
+ {
+  "rep": 0,
+  "baseline_reachable": true,
+  "t_label_s": null,
+  "evidence": {
+   "dirs": 1,
+   "files": [
+    "alert.json",
+    "events.json",
+    "logs.txt",
+    "pod_spec.json"
+   ],
+   "hashes_ok": true
+  },
+  "detector_alert": {
+   "actions": [
+    "skipped: cooldown"
+   ],
+   "label": "Reverse shell / interactive C2",
+   "severity": "high"
+  },
+  "restored": true
+ },
+ {
+  "rep": 1,
+  "baseline_reachable": true,
+  "t_label_s": 5.0,
+  "t_cut_s": 7.68,
+  "evidence": {
+   "dirs": 2,
+   "files": [
+    "alert.json",
+    "events.json",
+    "logs.txt",
+    "pod_spec.json"
+   ],
+   "hashes_ok": true
+  },
+  "detector_alert": {
+   "actions": [],
+   "label": "Unclassified behavioural anomaly",
+   "severity": "medium"
+  },
+  "restored": true
+ },
+ {
+  "rep": 2,
+  "baseline_reachable": true,
+  "t_label_s": 4.97,
+  "t_cut_s": 7.78,
+  "evidence": {
+   "dirs": 3,
+   "files": [
+    "alert.json",
+    "events.json",
+    "logs.txt",
+    "pod_spec.json"
+   ],
+   "hashes_ok": true
+  },
+  "detector_alert": {
+   "actions": [],
+   "label": "Unclassified behavioural anomaly",
+   "severity": "medium"
+  },
+  "restored": true
+ },
+ {
+  "rep": 3,
+  "baseline_reachable": true,
+  "t_label_s": 3.45,
+  "t_cut_s": 6.15,
+  "evidence": {
+   "dirs": 4,
+   "files": [
+    "alert.json",
+    "events.json",
+    "logs.txt",
+    "pod_spec.json"
+   ],
+   "hashes_ok": true
+  },
+  "detector_alert": {
+   "actions": [],
+   "label": "Unclassified behavioural anomaly",
+   "severity": "medium"
+  },
+  "restored": true
+ },
+ {
+  "rep": 4,
+  "baseline_reachable": true,
+  "t_label_s": 3.51,
+  "t_cut_s": 6.21,
+  "evidence": {
+   "dirs": 5,
+   "files": [
+    "alert.json",
+    "events.json",
+    "logs.txt",
+    "pod_spec.json"
+   ],
+   "hashes_ok": true
+  },
+  "detector_alert": {
+   "actions": [],
+   "label": "Unclassified behavioural anomaly",
+   "severity": "medium"
+  },
+  "restored": true
+ }
+]
