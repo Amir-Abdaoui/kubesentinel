@@ -86,7 +86,7 @@ def pct(k, n):
 
 def report():
     raw = json.load(open(RAW))
-    alerts, runs = raw["alerts"], raw["attack_runs"]
+    alerts, runs = [a for a in raw["alerts"] if a["ts"] >= raw["meta"].get("started", 0) - 5], raw["attack_runs"]
     per, used = {}, set()
     for r in runs:
         hits = [x for x in alerts if r["t0"] - 1 <= x["ts"] <= r["t1"] + MARGIN]

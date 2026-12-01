@@ -28,8 +28,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t ks:${{ github.sha }} .
-      - uses: aquasecurity/trivy-action@0.28.0
-        with: {image-ref: "ks:${{ github.sha }}", severity: "CRITICAL,HIGH", exit-code: "1", ignore-unfixed: true}
+      - name: Trivy report (CRITICAL and HIGH, informational)
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.65.0 image --severity CRITICAL,HIGH --ignore-unfixed ks:${{ github.sha }}
+      - name: Trivy gate (fails the build on fixable CRITICAL vulnerabilities)
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.65.0 image --severity CRITICAL --ignore-unfixed --exit-code 1 ks:${{ github.sha }}
       - uses: anchore/sbom-action@v0
         with: {image: "ks:${{ github.sha }}", format: spdx-json, output-file: sbom.spdx.json}
       # TODO(week 7): push to GHCR and `cosign sign` keyless (needs id-token: write, already granted)

@@ -17,7 +17,7 @@ reps per attack: 8, gap 35s, seed 21, benign phase 30 min with 46 admin drills
 **Overall detection:** 100% (72/72, 95% CI 95-100%)  |  **correct classification:** 100% (72/72, 95% CI 95-100%)  |  **high severity (would contain):** 89% (64/72, 95% CI 80-94%)
 
 **False alarms in benign phase:** 7 in 30 min = 13.8 per hour (0 high, would have quarantined a benign pod)
-**Unmatched alerts during attack phase:** 12
+**Unmatched alerts during attack phase:** 0
 
 Benign false-alarm detail: Interactive shell in container, Unclassified behavioural anomaly
 
