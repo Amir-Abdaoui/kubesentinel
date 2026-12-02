@@ -1,4 +1,4 @@
-.PHONY: venv test train evaluate serve demo cluster calico build deploy falco kyverno attacks scan down
+.PHONY: venv test train evaluate serve demo cluster calico build deploy falco coredns-fix dns-check verify-signing kyverno attacks scan down
 PY=PYTHONPATH=src .venv/bin/python
 venv:      ; python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 test:      ; $(PY) -m pytest -q tests
@@ -23,3 +23,18 @@ attacks:   ; ./attacks/run_all.sh
 dash:      ; while true; do kubectl -n ks-system port-forward svc/ks-detector 8099:8080; echo "reconnecting..."; sleep 1; done
 scan:      ; checkov -d k8s --framework kubernetes ; trivy config k8s
 down:      ; kind delete cluster --name ks
+
+# ---------- cluster fixes and supply-chain checks ----------
+# kind pods time out resolving external names when CoreDNS forwards to the WSL resolver.
+# Run once after `make calico`. Idempotent.
+coredns-fix: ; kubectl -n kube-system get cm coredns -o yaml | sed 's|forward \. /etc/resolv.conf|forward . 1.1.1.1 8.8.8.8|' | kubectl apply -f - && kubectl -n kube-system rollout restart deploy/coredns && kubectl -n kube-system rollout status deploy/coredns
+# Pods must resolve these before Kyverno can verify signatures. Check the output by eye.
+dns-check: ; kubectl run dnscheck -n default --rm -i --restart=Never --image=busybox:1.36 -- sh -c 'nslookup ghcr.io; nslookup pkg-containers.githubusercontent.com; nslookup rekor.sigstore.dev; nslookup tuf-repo-cdn.sigstore.dev'
+# Usage: make verify-signing DIGEST=sha256:...   (digest of an image signed by CI)
+verify-signing: ; test -n "$(DIGEST)" || { echo "usage: make verify-signing DIGEST=sha256:..."; exit 1; }; \
+  kubectl -n ks-demo delete pod unsigned-test signed-test --ignore-not-found >/dev/null; \
+  echo "--- unsigned image must be DENIED ---"; \
+  kubectl -n ks-demo run unsigned-test --image=nginxinc/nginx-unprivileged:1.27-alpine --labels=ks-signed-only=true 2>&1 | grep -q 'no signatures found' && echo "PASS: unsigned denied" || echo "FAIL: unsigned was not denied for the expected reason"; \
+  echo "--- signed image must be ADMITTED ---"; \
+  kubectl -n ks-demo run signed-test --image="ghcr.io/amir-abdaoui/kubesentinel@$(DIGEST)" --labels=ks-signed-only=true --command -- sleep 600 >/dev/null 2>&1 && kubectl -n ks-demo wait --for=condition=Ready pod/signed-test --timeout=120s >/dev/null && echo "PASS: signed admitted and running" || echo "FAIL: signed image was not admitted"; \
+  kubectl -n ks-demo delete pod unsigned-test signed-test --ignore-not-found >/dev/null
