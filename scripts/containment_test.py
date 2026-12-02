@@ -54,6 +54,7 @@ def one(ip, rep, timeout=90):
     if not res["baseline_reachable"]:
         res["error"] = "attacker unreachable before the attack"
         return res
+    res["evid_before"] = detector(VERIFY).get("dirs", 0)
     t0 = time.time()
     atk = subprocess.Popen(["attacks/reverse_shell.sh"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     while time.time() - t0 < timeout and not labelled():
@@ -66,6 +67,7 @@ def one(ip, rep, timeout=90):
     atk.wait()
     time.sleep(3)
     res["evidence"] = detector(VERIFY)
+    res["evidence_new"] = res["evidence"].get("dirs", 0) > res["evid_before"]
     res["detector_alert"] = {k: v for k, v in detector(LAST).items() if k in ("severity", "label", "time_to_contain_s", "actions")}
     run(["kubectl", "-n", NS, "label", "pod", "-l", SEL, "ks-quarantine-"])
     time.sleep(4)
@@ -88,7 +90,7 @@ def main():
     L = ["# Containment test (REAL cluster, enforce mode)", "", f"repetitions: {len(out)}", "",
          f"- pod labelled by the responder: {len(f('t_label_s'))}/{len(out)}",
          f"- network really cut (nc to attacker fails): {len(ok)}/{len(out)}",
-         f"- evidence snapshot with all SHA-256 hashes verified: {sum(1 for r in out if r.get('evidence', {}).get('hashes_ok'))}/{len(out)}",
+         f"- NEW evidence snapshot with all SHA-256 hashes verified: {sum(1 for r in out if r.get('evidence_new') and r.get('evidence', {}).get('hashes_ok'))}/{len(out)}",
          f"- reachability restored after release: {sum(1 for r in out if r.get('restored'))}/{len(out)}"]
     if f("t_label_s"):
         L += [f"- time attack start -> pod labelled: median {statistics.median(f('t_label_s')):.1f}s, max {max(f('t_label_s')):.1f}s"]

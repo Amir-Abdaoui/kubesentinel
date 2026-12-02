@@ -1,0 +1,32 @@
+# Hardened twin of victim-web: non-root, read-only root FS, no capabilities, no service-account token,
+# resource limits, seccomp, and a default-deny network policy (DNS + intra-namespace ingress only).
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: victim-hardened, namespace: ks-demo, labels: {app: victim-hardened}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: victim-hardened}}
+  template:
+    metadata: {labels: {app: victim-hardened}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 101, runAsGroup: 101, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: web
+          image: nginxinc/nginx-unprivileged:1.27-alpine
+          ports: [{containerPort: 8080}]
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 200m, memory: 128Mi}}
+          volumeMounts: [{name: tmp, mountPath: /tmp}, {name: cache, mountPath: /var/cache/nginx}]
+      volumes: [{name: tmp, emptyDir: {}}, {name: cache, emptyDir: {}}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: victim-hardened-lockdown, namespace: ks-demo}
+spec:
+  podSelector: {matchLabels: {app: victim-hardened}}
+  policyTypes: [Ingress, Egress]
+  ingress: [{from: [{podSelector: {}}], ports: [{port: 8080}]}]
+  egress:
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}}]
+      ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
