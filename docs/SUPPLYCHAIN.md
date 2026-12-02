@@ -4,3 +4,7 @@ Error from server: admission webhook "ivpol.validate.kyverno.svc-fail" denied th
 === SIGNED image (must be ADMITTED) ===
 Warning: would violate PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "signed-test" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "signed-test" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "signed-test" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "signed-test" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
 pod/signed-test created
+=== SAME signed image, WRONG expected identity (must be DENIED) ===
+Error from server: admission webhook "ivpol.validate.kyverno.svc-fail" denied the request: Policy ks-verify-signed-images failed: Image must be signed by our CI workflow via GitHub Actions OIDC; verification details: image "ghcr.io/amir-abdaoui/kubesentinel@sha256:5d3bdf07f3aaef5ead30d17ae14bc7f81fdb65b945c43bc0a7436db3c2ce8a2f", attestor "sigstore-keyless": failed to verify cosign signatures: no matching attestations: failed to verify certificate identity: no matching CertificateIdentity found, last error: expected SAN value "https://github.com/Amir-Abdaoui/kubesentinel/.github/workflows/WRONG.yml@refs/heads/main", got "https://github.com/Amir-Abdaoui/kubesentinel/.github/workflows/ci.yml@refs/heads/main"
+=== policy restored: SAME image, correct identity (must be ADMITTED, digest-pinned) ===
+pod/signed-test2 created
