@@ -1,0 +1,179 @@
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"policies.kyverno.io/v1","kind":"ImageValidatingPolicy","metadata":{"annotations":{},"name":"ks-verify-signed-images"},"spec":{"attestors":[{"cosign":{"keyless":{"identities":[{"issuer":"https://token.actions.githubusercontent.com","subject":"https://github.com/Amir-Abdaoui/kubesentinel/.github/workflows/ci.yml@refs/heads/main"}]}},"name":"sigstore-keyless"}],"failurePolicy":"Fail","matchConditions":[{"expression":"request.namespace == 'ks-demo'","name":"in-ks-demo"},{"expression":"has(request.object.metadata.labels) \u0026\u0026 'ks-signed-only' in request.object.metadata.labels \u0026\u0026 request.object.metadata.labels['ks-signed-only'] == 'true'","name":"has-label"}],"matchConstraints":{"resourceRules":[{"apiGroups":[""],"apiVersions":["v1"],"operations":["CREATE","UPDATE"],"resources":["pods"]}]},"matchImageReferences":[{"glob":"*"}],"validations":[{"expression":"images.containers.all(img, verifyImageSignatures(img, [attestors.sigstore__dash__keyless]) \u003e 0)","message":"Image must be signed by our CI workflow via GitHub Actions OIDC"}]}}
+  creationTimestamp: "2026-12-02T15:42:38Z"
+  generation: 2
+  name: ks-verify-signed-images
+  resourceVersion: "231235"
+  uid: 4cd49d08-a872-4a8b-ae91-3ca5996f5789
+spec:
+  attestors:
+  - cosign:
+      keyless:
+        identities:
+        - issuer: https://token.actions.githubusercontent.com
+          subject: https://github.com/Amir-Abdaoui/kubesentinel/.github/workflows/ci.yml@refs/heads/main
+    name: sigstore-keyless
+  failurePolicy: Fail
+  matchConditions:
+  - expression: request.namespace == 'ks-demo'
+    name: in-ks-demo
+  - expression: has(request.object.metadata.labels) && 'ks-signed-only' in request.object.metadata.labels
+      && request.object.metadata.labels['ks-signed-only'] == 'true'
+    name: has-label
+  matchConstraints:
+    resourceRules:
+    - apiGroups:
+      - ""
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - pods
+  matchImageReferences:
+  - glob: '*'
+  validationConfigurations:
+    mutateDigest: true
+    required: true
+    verifyDigest: true
+  validations:
+  - expression: images.containers.all(img, verifyImageSignatures(img, [attestors.sigstore__dash__keyless])
+      > 0)
+    message: Image must be signed by our CI workflow via GitHub Actions OIDC
+status:
+  autogen:
+    configs:
+      cronjobs:
+        spec:
+          attestors:
+          - cosign:
+              keyless:
+                identities:
+                - issuer: https://token.actions.githubusercontent.com
+                  subject: https://github.com/Amir-Abdaoui/kubesentinel/.github/workflows/ci.yml@refs/heads/main
+            name: sigstore-keyless
+          failurePolicy: Fail
+          matchConditions:
+          - expression: request.namespace == 'ks-demo'
+            name: in-ks-demo
+          - expression: has(request.object.spec.jobTemplate.spec.template.metadata.labels)
+              && 'ks-signed-only' in request.object.spec.jobTemplate.spec.template.metadata.labels
+              && request.object.spec.jobTemplate.spec.template.metadata.labels['ks-signed-only']
+              == 'true'
+            name: has-label
+          matchConstraints:
+            resourceRules:
+            - apiGroups:
+              - batch
+              apiVersions:
+              - v1
+              operations:
+              - CREATE
+              - UPDATE
+              resources:
+              - cronjobs
+          matchImageReferences:
+          - glob: '*'
+          validationConfigurations:
+            mutateDigest: true
+            required: true
+            verifyDigest: true
+          validations:
+          - expression: images.containers.all(img, verifyImageSignatures(img, [attestors.sigstore__dash__keyless])
+              > 0)
+            message: Image must be signed by our CI workflow via GitHub Actions OIDC
+        targets:
+        - group: batch
+          kind: CronJob
+          resource: cronjobs
+          version: v1
+      defaults:
+        spec:
+          attestors:
+          - cosign:
+              keyless:
+                identities:
+                - issuer: https://token.actions.githubusercontent.com
+                  subject: https://github.com/Amir-Abdaoui/kubesentinel/.github/workflows/ci.yml@refs/heads/main
+            name: sigstore-keyless
+          failurePolicy: Fail
+          matchConditions:
+          - expression: request.namespace == 'ks-demo'
+            name: in-ks-demo
+          - expression: has(request.object.spec.template.metadata.labels) && 'ks-signed-only'
+              in request.object.spec.template.metadata.labels && request.object.spec.template.metadata.labels['ks-signed-only']
+              == 'true'
+            name: has-label
+          matchConstraints:
+            resourceRules:
+            - apiGroups:
+              - apps
+              apiVersions:
+              - v1
+              operations:
+              - CREATE
+              - UPDATE
+              resources:
+              - daemonsets
+              - deployments
+              - replicasets
+              - statefulsets
+            - apiGroups:
+              - batch
+              apiVersions:
+              - v1
+              operations:
+              - CREATE
+              - UPDATE
+              resources:
+              - jobs
+          matchImageReferences:
+          - glob: '*'
+          validationConfigurations:
+            mutateDigest: true
+            required: true
+            verifyDigest: true
+          validations:
+          - expression: images.containers.all(img, verifyImageSignatures(img, [attestors.sigstore__dash__keyless])
+              > 0)
+            message: Image must be signed by our CI workflow via GitHub Actions OIDC
+        targets:
+        - group: apps
+          kind: DaemonSet
+          resource: daemonsets
+          version: v1
+        - group: apps
+          kind: Deployment
+          resource: deployments
+          version: v1
+        - group: apps
+          kind: ReplicaSet
+          resource: replicasets
+          version: v1
+        - group: apps
+          kind: StatefulSet
+          resource: statefulsets
+          version: v1
+        - group: batch
+          kind: Job
+          resource: jobs
+          version: v1
+  conditionStatus:
+    conditions:
+    - lastTransitionTime: "2026-12-02T15:42:38Z"
+      message: Policy is ready for reporting.
+      reason: Succeeded
+      status: "True"
+      type: RBACPermissionsGranted
+    - lastTransitionTime: "2026-12-02T15:42:38Z"
+      message: Webhook configured.
+      reason: Succeeded
+      status: "True"
+      type: WebhookConfigured
+    message: ""
+    ready: true

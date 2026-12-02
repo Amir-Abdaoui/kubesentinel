@@ -1,0 +1,8 @@
+
+Verification for ghcr.io/amir-abdaoui/kubesentinel@sha256:5d3bdf07f3aaef5ead30d17ae14bc7f81fdb65b945c43bc0a7436db3c2ce8a2f --
+The following checks were performed on each of these signatures:
+  - The cosign claims were validated
+  - Existence of the claims in the transparency log was verified offline
+  - The code-signing certificate was verified using trusted certificate authority certificates
+
+[{"critical":{"identity":{"docker-reference":"ghcr.io/amir-abdaoui/kubesentinel@sha256:5d3bdf07f3aaef5ead30d17ae14bc7f81fdb65b945c43bc0a7436db3c2ce8a2f"},"image":{"docker-manifest-digest":"sha256:5d3bdf07f3aaef5ead30d17ae14bc7f81fdb65b945c43bc0a7436db3c2ce8a2f"},"type":"https://sigstore.dev/cosign/sign/v1"},"optional":{}}]
