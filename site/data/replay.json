@@ -1,0 +1,367 @@
+{
+ "alerts": [
+  {
+   "k": "exfiltration",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Data exfiltration over network",
+   "tech": "T1041",
+   "tac": "Exfiltration",
+   "score": 0.655,
+   "dev": "n_external_conn z=200.0, n_exec z=52.9, n_connect z=29.9",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "cryptominer",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Crypto-mining / resource hijacking",
+   "tech": "T1496",
+   "tac": "Impact",
+   "score": 0.717,
+   "dev": "n_external_conn z=24.0, n_exec z=6.7, n_unique_proc z=2.8",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "reverse_shell",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Reverse shell / interactive C2",
+   "tech": "T1059.004",
+   "tac": "Execution",
+   "score": 0.564,
+   "dev": "n_external_conn z=6.0, n_unique_dst z=-2.2, n_unique_ports z=-2.2",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "exfiltration_nosh",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Data exfiltration over network",
+   "tech": "T1041",
+   "tac": "Exfiltration",
+   "score": 0.618,
+   "dev": "n_external_conn z=120.0, n_exec z=62.1, n_connect z=17.1",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "stealth_c2_nosh",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Suspicious external beaconing",
+   "tech": "T1071",
+   "tac": "Command and Control",
+   "score": 0.618,
+   "dev": "n_external_conn z=14.0, n_exec z=4.6, n_unique_dst z=-2.2",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "container_escape",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Container escape / privilege escalation",
+   "tech": "T1611",
+   "tac": "Privilege Escalation",
+   "score": 0.672,
+   "dev": "n_write_sensitive z=4.0, n_unique_ports z=-3.9, n_unique_dst z=-3.9",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "stealth_c2",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Suspicious external beaconing",
+   "tech": "T1071",
+   "tac": "Command and Control",
+   "score": 0.635,
+   "dev": "n_external_conn z=8.0, n_exec z=2.9, n_unique_dst z=-2.2",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "reverse_shell_nosh",
+   "pod": "victim-web",
+   "sev": "medium",
+   "label": "Reverse shell / interactive C2",
+   "tech": "T1059.004",
+   "tac": "Execution",
+   "score": 0.64,
+   "dev": "n_unique_ports z=-2.2, n_unique_dst z=-2.2, n_external_conn z=2.0",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "credential_theft",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Credential access (SA token / secrets)",
+   "tech": "T1552.007",
+   "tac": "Credential Access",
+   "score": 0.709,
+   "dev": "n_sensitive_open z=10.0, n_unique_dst z=-3.9, n_unique_ports z=-3.9",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "exfiltration_nosh",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Suspicious external beaconing",
+   "tech": "T1071",
+   "tac": "Command and Control",
+   "score": 0.618,
+   "dev": "n_external_conn z=52.0, n_exec z=27.4, n_connect z=6.2",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "stealth_c2",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Suspicious external beaconing",
+   "tech": "T1071",
+   "tac": "Command and Control",
+   "score": 0.603,
+   "dev": "n_unique_ports z=-2.2, n_unique_dst z=-2.2, n_external_conn z=2.0",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "container_escape",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Container escape / privilege escalation",
+   "tech": "T1611",
+   "tac": "Privilege Escalation",
+   "score": 0.672,
+   "dev": "n_write_sensitive z=4.0, n_unique_ports z=-3.9, n_unique_dst z=-3.9",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "reverse_shell",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Reverse shell / interactive C2",
+   "tech": "T1059.004",
+   "tac": "Execution",
+   "score": 0.564,
+   "dev": "n_external_conn z=6.0, n_unique_dst z=-2.2, n_unique_ports z=-2.2",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "cryptominer",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Crypto-mining / resource hijacking",
+   "tech": "T1496",
+   "tac": "Impact",
+   "score": 0.709,
+   "dev": "n_external_conn z=20.0, n_exec z=6.2, n_unique_proc z=2.8",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "reverse_shell_nosh",
+   "pod": "victim-web",
+   "sev": "medium",
+   "label": "Reverse shell / interactive C2",
+   "tech": "T1059.004",
+   "tac": "Execution",
+   "score": 0.57,
+   "dev": "n_external_conn z=6.0, n_unique_dst z=-2.2, n_unique_ports z=-2.2",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "exfiltration",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Data exfiltration over network",
+   "tech": "T1041",
+   "tac": "Exfiltration",
+   "score": 0.655,
+   "dev": "n_external_conn z=200.0, n_exec z=52.9, n_connect z=29.9",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "credential_theft",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Credential access (SA token / secrets)",
+   "tech": "T1552.007",
+   "tac": "Credential Access",
+   "score": 0.709,
+   "dev": "n_sensitive_open z=10.0, n_unique_dst z=-3.9, n_unique_ports z=-3.9",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "stealth_c2_nosh",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Suspicious external beaconing",
+   "tech": "T1071",
+   "tac": "Command and Control",
+   "score": 0.552,
+   "dev": "n_external_conn z=8.0, n_unique_dst z=-2.2, n_unique_ports z=-2.2",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "container_escape",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Container escape / privilege escalation",
+   "tech": "T1611",
+   "tac": "Privilege Escalation",
+   "score": 0.672,
+   "dev": "n_write_sensitive z=4.0, n_unique_ports z=-3.9, n_unique_dst z=-3.9",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "credential_theft",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Credential access (SA token / secrets)",
+   "tech": "T1552.007",
+   "tac": "Credential Access",
+   "score": 0.709,
+   "dev": "n_sensitive_open z=10.0, n_unique_dst z=-3.9, n_unique_ports z=-3.9",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "exfiltration",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Data exfiltration over network",
+   "tech": "T1041",
+   "tac": "Exfiltration",
+   "score": 0.655,
+   "dev": "n_external_conn z=200.0, n_exec z=52.9, n_connect z=29.9",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "reverse_shell",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Reverse shell / interactive C2",
+   "tech": "T1059.004",
+   "tac": "Execution",
+   "score": 0.564,
+   "dev": "n_external_conn z=6.0, n_unique_dst z=-2.2, n_unique_ports z=-2.2",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "stealth_c2",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Suspicious external beaconing",
+   "tech": "T1071",
+   "tac": "Command and Control",
+   "score": 0.613,
+   "dev": "n_external_conn z=6.0, n_unique_dst z=-2.2, n_unique_ports z=-2.2",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "stealth_c2_nosh",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Suspicious external beaconing",
+   "tech": "T1071",
+   "tac": "Command and Control",
+   "score": 0.552,
+   "dev": "n_external_conn z=8.0, n_unique_dst z=-2.2, n_unique_ports z=-2.2",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "exfiltration_nosh",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Data exfiltration over network",
+   "tech": "T1041",
+   "tac": "Exfiltration",
+   "score": 0.618,
+   "dev": "n_external_conn z=106.0, n_exec z=55.1, n_connect z=14.8",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "cryptominer",
+   "pod": "victim-web",
+   "sev": "high",
+   "label": "Crypto-mining / resource hijacking",
+   "tech": "T1496",
+   "tac": "Impact",
+   "score": 0.717,
+   "dev": "n_external_conn z=24.0, n_exec z=6.7, n_unique_proc z=2.8",
+   "act": "quarantined, evidence saved"
+  },
+  {
+   "k": "reverse_shell_nosh",
+   "pod": "victim-web",
+   "sev": "medium",
+   "label": "Reverse shell / interactive C2",
+   "tech": "T1059.004",
+   "tac": "Execution",
+   "score": 0.57,
+   "dev": "n_external_conn z=6.0, n_unique_dst z=-2.2, n_unique_ports z=-2.2",
+   "act": "quarantined, evidence saved"
+  }
+ ],
+ "bench": {
+  "attacks": [
+   [
+    "reverse shell",
+    100.0,
+    "8/8"
+   ],
+   [
+    "cryptominer",
+    100.0,
+    "8/8"
+   ],
+   [
+    "credential theft",
+    100.0,
+    "8/8"
+   ],
+   [
+    "container escape",
+    100.0,
+    "8/8"
+   ],
+   [
+    "exfiltration",
+    100.0,
+    "8/8"
+   ],
+   [
+    "stealth c2",
+    100.0,
+    "8/8"
+   ],
+   [
+    "reverse shell nosh",
+    100.0,
+    "8/8"
+   ],
+   [
+    "exfiltration nosh",
+    100.0,
+    "8/8"
+   ],
+   [
+    "stealth c2 nosh",
+    100.0,
+    "8/8"
+   ]
+  ],
+  "fp": [
+   [
+    "Signature rules",
+    33.1,
+    "39 of 118"
+   ],
+   [
+    "Isolation Forest",
+    0,
+    "0 of 118"
+   ],
+   [
+    "Hybrid",
+    0,
+    "0 of 118"
+   ]
+  ]
+ }
+}

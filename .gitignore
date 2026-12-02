@@ -12,3 +12,4 @@ data/*
 evidence/*
 !evidence/.gitkeep
 model/*.joblib
+*:Zone.Identifier

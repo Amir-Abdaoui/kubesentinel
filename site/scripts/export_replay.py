@@ -3,7 +3,8 @@
 Usage: python3 export_replay.py /path/to/benchmark_raw.json  [out: data/replay.json]"""
 import json, sys, statistics as st
 ATK = {"reverse_shell": "Reverse shell", "cryptominer": "Crypto-mining", "credential_theft": "Credential access",
-       "container_escape": "Container escape", "exfiltration": "Data exfiltration", "stealth_c2": "beaconing"}
+       "container_escape": "Container escape", "exfiltration": "Data exfiltration", "stealth_c2": "beaconing",
+       "reverse_shell_nosh": "reverse shell, no shell", "exfiltration_nosh": "exfiltration, no shell", "stealth_c2_nosh": "beaconing, no shell"}
 raw = json.load(open(sys.argv[1])); alerts = raw["alerts"]; out, rows = [], []
 for r in raw["attack_runs"]:
     hit = [a for a in alerts if r["t0"] - 1 <= a["ts"] <= r["t1"] + 30]
