@@ -57,8 +57,11 @@ jobs:
           IMG="ghcr.io/${GITHUB_REPOSITORY,,}"
           echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           docker build -t "$IMG:${{ github.sha }}" .
-          docker push "$IMG:${{ github.sha }}"
-          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMG:${{ github.sha }}")
+          docker push "$IMG:${{ github.sha }}" | tee push.log
+          D=$(grep -oE 'digest: sha256:[a-f0-9]{64}' push.log | tail -1 | cut -d" " -f2)
+          test -n "$D" || { echo "could not read digest from push output"; cat push.log; exit 1; }
+          DIGEST="$IMG@$D"
+          echo "Signing target: $DIGEST"
           echo "DIGEST=$DIGEST" >> "$GITHUB_ENV"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
