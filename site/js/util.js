@@ -1,33 +1,42 @@
-const REPLAY_DATA_URL = 'data/replay.json';
-const bus = new EventTarget();
+export const $ = (selector, root = document) => root.querySelector(selector);
+export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+export const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export async function loadReplayData() {
-  const response = await fetch(REPLAY_DATA_URL);
-  if (!response.ok) {
-    throw new Error(`Replay data request failed with status ${response.status}`);
-  }
-  return response.json();
+const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+export const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ESCAPES[char]);
+export const fmt = (value, digits = 1) => Number(value).toFixed(digits);
+export const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+export const pct = (part, whole) => (whole ? Math.round((part / whole) * 1000) / 10 : 0);
+export const pick = (list, rnd) => list[Math.floor(rnd() * list.length)];
+
+export function hashString(text) {
+  let hash = 2166136261;
+  for (const char of text) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  return hash >>> 0 || 1;
 }
 
-export function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
+export function seededRandom(seed) {
+  let state = seed;
+  return () => {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    return (state >>> 0) / 4294967296;
+  };
 }
 
-export function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value));
+export function revealWhenVisible(element, callback, threshold = 0.25) {
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) {
+      observer.disconnect();
+      callback();
+    }
+  }, { threshold });
+  observer.observe(element);
 }
 
-export function easeOut(progress) {
-  return 1 - (1 - progress) ** 2;
-}
-
-export function emit(type, detail) {
-  bus.dispatchEvent(new CustomEvent(type, { detail }));
-}
-
-export function on(type, handler) {
-  bus.addEventListener(type, (event) => handler(event.detail));
+export function growBars(root) {
+  $$("[data-w]", root).forEach((bar) => {
+    bar.style.width = `${bar.dataset.w}%`;
+  });
 }

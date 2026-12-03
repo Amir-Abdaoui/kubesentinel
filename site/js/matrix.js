@@ -1,103 +1,64 @@
-import { el, emit, on } from './util.js';
+import { $, $$, esc, fmt, growBars, pct, revealWhenVisible } from "./util.js";
 
-export function initMatrix(data) {
-  const container = document.getElementById('matrix');
-  const scenarios = new Map(data.scenarios.map((scenario) => [scenario.key, scenario]));
-  const sessionCount = document.getElementById('session-count');
-  const liveCards = new Map();
-  let session = 0;
+function tileMarkup(technique, data, scenarioNames) {
+  const heading = `<span class="tid">${esc(technique.id)}</span><span class="tname">${esc(technique.name)}</span><span class="tcwe">${esc(technique.cwe)}</span>`;
 
-  for (const tactic of data.tactics) {
-    const techniques = data.techniques.filter((technique) => technique.tactic === tactic);
-    if (techniques.length === 0) continue;
-
-    const group = el('section', 'tactic-group');
-    group.append(el('h3', 'tactic-title', tactic));
-
-    const grid = el('div', 'technique-grid');
-    for (const technique of techniques) {
-      grid.append(technique.runs > 0 ? buildCard(technique) : buildBenignCard(technique));
-    }
-    group.append(grid);
-    container.append(group);
+  if (!technique.runs) {
+    const benignCount = data.benign.techniques[technique.id] ?? 0;
+    return `<article class="tile static" data-tid="${esc(technique.id)}">${heading}
+      <p class="tile-note">Seen only on benign traffic: ${benignCount} alert${benignCount === 1 ? "" : "s"} in ${fmt(data.benign.minutes)} min. No attack scenario yet.</p>
+    </article>`;
   }
 
-  const uncovered = document.getElementById('uncovered');
-  uncovered.replaceChildren(...data.uncovered_tactics.map((tactic) => el('li', null, tactic)));
+  const primary = data.scenarios.find((s) => s.expected[0] === technique.id);
+  return `<button type="button" class="tile" data-tid="${esc(technique.id)}" data-scenario="${esc(primary.key)}">
+    ${heading}
+    <span class="tstat"><span>Detected</span><b>${technique.detected}/${technique.runs}</b></span>
+    <span class="tbar"><i data-w="${pct(technique.detected, technique.runs)}"></i></span>
+    <span class="tstat"><span>High severity</span><b>${technique.high_severity}/${technique.runs}</b></span>
+    <span class="tbar ok"><i data-w="${pct(technique.high_severity, technique.runs)}"></i></span>
+    <span class="tfoot">p50 ${fmt(technique.ttd_p50)} s · Replay ${esc(scenarioNames[primary.key])} →</span>
+    <span class="tile-hits" hidden>Detected in replay ×<span></span></span>
+  </button>`;
+}
 
-  on('scenario-scored', (key) => {
-    session += 1;
-    sessionCount.textContent = `Detections replayed this session: ${session}`;
-    sessionCount.classList.remove('is-bumped');
-    void sessionCount.offsetWidth;
-    sessionCount.classList.add('is-bumped');
+export function renderMatrix(data) {
+  const root = $("#matrix");
+  const scenarioNames = Object.fromEntries(data.scenarios.map((s) => [s.key, s.name]));
 
-    for (const { card, live, scenarioKeys, count } of liveCards.values()) {
-      if (!scenarioKeys.includes(key)) continue;
-      const nextCount = count + 1;
-      liveCards.get(card.dataset.technique).count = nextCount;
-      live.textContent = `Detected in replay ×${nextCount}`;
-      live.classList.add('is-hit');
-      card.classList.remove('is-lit');
-      void card.offsetWidth;
-      card.classList.add('is-lit');
+  root.innerHTML = data.tactics
+    .map((tactic) => {
+      const tiles = data.techniques
+        .filter((technique) => technique.tactic === tactic)
+        .map((technique) => tileMarkup(technique, data, scenarioNames))
+        .join("");
+      return `<div class="tactic-col"><h3>${esc(tactic)}</h3>${tiles}</div>`;
+    })
+    .join("");
+  $("#uncovered").innerHTML = data.uncovered_tactics.map((tactic) => `<li>${esc(tactic)}</li>`).join("");
+
+  let sessionDetections = 0;
+
+  root.addEventListener("click", (event) => {
+    const tile = event.target.closest("[data-scenario]");
+    if (tile) document.dispatchEvent(new CustomEvent("ks:select", { detail: { key: tile.dataset.scenario } }));
+  });
+
+  document.addEventListener("ks:detect", ({ detail }) => {
+    sessionDetections += 1;
+    $("#session-count").textContent = `Detections replayed this session: ${sessionDetections}`;
+    for (const id of detail.techniques) {
+      for (const tile of $$(`[data-tid="${id}"]`, root)) {
+        tile.classList.add("hit");
+        tile.dataset.hits = String(Number(tile.dataset.hits || 0) + 1);
+        const counter = tile.querySelector(".tile-hits");
+        if (counter) {
+          counter.hidden = false;
+          counter.querySelector("span").textContent = tile.dataset.hits;
+        }
+      }
     }
   });
 
-  function buildCard(technique) {
-    const card = el('article', 'technique-card');
-    card.dataset.technique = technique.id;
-
-    const scenarioKey = technique.scenarios[0];
-    const scenario = scenarios.get(scenarioKey);
-    const replayButton = el('button', 'replay-link', `Replay ${scenario.name} →`);
-    replayButton.type = 'button';
-    replayButton.addEventListener('click', () => {
-      emit('replay-request', scenarioKey);
-      document.getElementById('simulation').scrollIntoView({ block: 'start' });
-    });
-
-    const meta = el('p', 'tech-meta', `p50 ${technique.ttd_p50.toFixed(1)} s · `);
-    meta.append(replayButton);
-    const live = el('p', 'tech-live', 'Detected in replay ×0');
-
-    card.append(
-      el('p', 'tech-id', technique.id),
-      el('h4', 'tech-name', technique.name),
-      el('p', 'tech-cwe', technique.cwe),
-      barRow('Detected', technique.detected, technique.runs, 'bar-fill'),
-      barRow('High severity', technique.high_severity, technique.runs, 'bar-fill bar-fill--high'),
-      meta,
-      live,
-    );
-
-    liveCards.set(technique.id, { card, live, scenarioKeys: technique.scenarios, count: 0 });
-    return card;
-  }
-
-  function buildBenignCard(technique) {
-    const count = data.benign.techniques[technique.id] ?? 0;
-    const card = el('article', 'technique-card technique-card--benign');
-    card.append(
-      el('p', 'tech-id', technique.id),
-      el('h4', 'tech-name', technique.name),
-      el('p', 'tech-cwe', technique.cwe),
-      el(
-        'p',
-        'tech-benign',
-        `Seen only on benign traffic: ${count} alerts in ${data.benign.minutes} min. No attack scenario yet.`,
-      ),
-    );
-    return card;
-  }
-}
-
-function barRow(label, count, total, fillClass) {
-  const row = el('div', 'bar-row');
-  const track = el('span', 'track');
-  const fill = el('span', fillClass);
-  fill.style.setProperty('--value', String(total ? (count / total) * 100 : 0));
-  track.append(fill);
-  row.append(el('span', 'bar-label', label), track, el('span', 'bar-count', `${count}/${total}`));
-  return row;
+  revealWhenVisible($("#attack"), () => growBars(root));
 }
