@@ -1,0 +1,37 @@
+---
+- name: KubeSentinel node hardening (CIS Kubernetes Benchmark)
+  hosts: k8s_nodes
+  become: true
+  tasks:
+    - name: Disable unnecessary kernel modules
+      community.general.modprobe:
+        name: "{{ item }}"
+        state: absent
+      loop: [dccp, sctp, rds, tipc]
+
+    - name: Kernel hardening sysctls
+      ansible.posix.sysctl:
+        name: "{{ item.key }}"
+        value: "{{ item.val }}"
+        sysctl_set: true
+      loop:
+        - {key: kernel.dmesg_restrict,            val: "1"}
+        - {key: net.ipv4.conf.all.rp_filter,      val: "1"}
+        - {key: net.ipv4.conf.all.accept_redirects, val: "0"}
+        - {key: net.ipv6.conf.all.accept_redirects, val: "0"}
+        - {key: kernel.unprivileged_userns_clone,  val: "0"}
+
+    - name: Ensure auditd is running
+      ansible.builtin.service:
+        name: auditd
+        state: started
+        enabled: true
+
+    - name: Deploy KubeSentinel auditd rules
+      ansible.builtin.copy:
+        dest: /etc/audit/rules.d/kubesentinel.rules
+        content: |
+          -w /etc/kubernetes -p wa -k k8s_config_change
+          -w /var/lib/kubelet -p wa -k kubelet_change
+          -a always,exit -F arch=b64 -S execve -k exec_track
+          -w /var/log/falco -p wa -k falco_log_change
