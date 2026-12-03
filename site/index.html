@@ -84,12 +84,25 @@
       <li class="stage"><b>Contained</b><span class="stage-t"></span></li>
       <li class="stage"><b>Evidence</b><span class="stage-t"></span></li>
     </ol>
+    <div class="timeline" id="timeline" aria-hidden="true">
+      <div class="timeline-track">
+        <div class="timeline-fill" id="timeline-fill"></div>
+        <div class="timeline-marks" id="timeline-marks"></div>
+      </div>
+    </div>
 
     <div class="sim-grid">
       <div class="glass">
         <svg id="cluster" viewBox="0 0 640 420" role="img" aria-labelledby="cluster-title">
           <title id="cluster-title">Cluster map: four pods, an attacker and the cluster API, updating during the replay</title>
         </svg>
+        <ul class="legend" aria-label="Cluster map key">
+          <li><i class="k k-pod"></i>healthy pod</li>
+          <li><i class="k k-hot"></i>under attack</li>
+          <li><i class="k k-iso"></i>quarantined</li>
+          <li><i class="k k-atk"></i>attack traffic</li>
+          <li><i class="k k-cut"></i>network cut</li>
+        </ul>
         <p class="feed-head"><b>Event stream</b> <span id="window-count"></span></p>
         <ol class="feed" id="feed" aria-label="Event stream"></ol>
       </div>
@@ -121,7 +134,7 @@
     <p class="sub">Every technique the detector can emit, with its measured result in the benchmark. Select a tile to replay its scenario. A tile lights up when a replay detects it.</p>
     <div class="matrix-meta">
       <span id="session-count">Detections replayed this session: 0</span>
-      <span>Ice bar: detected. Green bar: high severity, the auto-quarantine gate. Counts cover the scenario where each technique is primary.</span>
+      <span>Each cell is one benchmark run. Cyan: detected. Green: high severity, the auto-quarantine gate. Grey: missed. Counts cover the scenario where each technique is primary.</span>
     </div>
     <div class="matrix" id="matrix"></div>
     <div class="uncovered">

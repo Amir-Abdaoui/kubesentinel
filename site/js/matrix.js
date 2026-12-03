@@ -1,4 +1,4 @@
-import { $, $$, esc, fmt, growBars, pct, revealWhenVisible } from "./util.js";
+import { $, $$, esc, fmt, runGrid } from "./util.js";
 
 function tileMarkup(technique, data, scenarioNames) {
   const heading = `<span class="tid">${esc(technique.id)}</span><span class="tname">${esc(technique.name)}</span><span class="tcwe">${esc(technique.cwe)}</span>`;
@@ -14,9 +14,8 @@ function tileMarkup(technique, data, scenarioNames) {
   return `<button type="button" class="tile" data-tid="${esc(technique.id)}" data-scenario="${esc(primary.key)}">
     ${heading}
     <span class="tstat"><span>Detected</span><b>${technique.detected}/${technique.runs}</b></span>
-    <span class="tbar"><i data-w="${pct(technique.detected, technique.runs)}"></i></span>
     <span class="tstat"><span>High severity</span><b>${technique.high_severity}/${technique.runs}</b></span>
-    <span class="tbar ok"><i data-w="${pct(technique.high_severity, technique.runs)}"></i></span>
+    <span class="runs" role="img" aria-label="${technique.detected} of ${technique.runs} runs detected, ${technique.high_severity} high severity">${runGrid(technique.detected, technique.high_severity, technique.runs)}</span>
     <span class="tfoot">p50 ${fmt(technique.ttd_p50)} s · Replay ${esc(scenarioNames[primary.key])} →</span>
     <span class="tile-hits" hidden>Detected in replay ×<span></span></span>
   </button>`;
@@ -60,5 +59,4 @@ export function renderMatrix(data) {
     }
   });
 
-  revealWhenVisible($("#attack"), () => growBars(root));
 }

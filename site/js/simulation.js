@@ -303,6 +303,30 @@ function paintStages(items, plan, t) {
   });
 }
 
+function buildTimelineMarks(timeline, plan) {
+  const marks = [
+    { name: "attack", t: plan.start, tone: "attack" },
+    { name: "detected", t: plan.detect, tone: "alert" },
+  ];
+  if (plan.contained) {
+    marks.push({ name: "labelled", t: plan.detect + ISOLATE_DELAY_S, tone: "ok" });
+    marks.push({ name: "cut", t: plan.cut, tone: "cut" });
+  }
+  timeline.items = marks.map((mark, i) => {
+    const el = document.createElement("span");
+    el.className = `tl-mark ${mark.tone} ${i % 2 ? "down" : "up"}`;
+    el.style.setProperty("--x", `${(mark.t / plan.end) * 100}%`);
+    el.innerHTML = `<i></i><b>${esc(mark.name)} +${fmt(mark.t - plan.start)} s</b>`;
+    return { el, t: mark.t };
+  });
+  timeline.marks.replaceChildren(...timeline.items.map((item) => item.el));
+}
+
+function paintTimeline(timeline, plan, t) {
+  timeline.fill.style.width = `${clamp(t / plan.end, 0, 1) * 100}%`;
+  for (const item of timeline.items) item.el.classList.toggle("reached", t >= item.t);
+}
+
 function paintGauge(gauge, plan, t) {
   const scored = t >= plan.detect;
   const ramp = clamp((t - plan.detect) / 0.6, 0, 1);
@@ -352,6 +376,7 @@ export function initSimulation(data) {
     alert: $("#verdict-alert"),
   };
   const gauge = { fill: $("#gauge-fill"), value: $("#gauge-value") };
+  const timeline = { fill: $("#timeline-fill"), marks: $("#timeline-marks"), items: [] };
   const playButton = $("#play");
 
   $("#gauge-threshold").textContent = `threshold ${fmt(data.meta.threshold, 3)}`;
@@ -384,6 +409,7 @@ export function initSimulation(data) {
   function select(index) {
     state.index = index;
     state.plan = makePlan(scenarios[index], data.meta, cutOffset);
+    buildTimelineMarks(timeline, state.plan);
     state.t = reduced ? state.plan.end : 0;
     state.cursor = 0;
     state.lastT = 0;
@@ -429,6 +455,7 @@ export function initSimulation(data) {
     updatePackets(cluster, state, plan, state.t, simDt);
     paintFeed(state, plan, state.t, feed);
     paintStages(stageItems, plan, state.t);
+    paintTimeline(timeline, plan, state.t);
     paintGauge(gauge, plan, state.t);
     paintFeatures(featureRows, plan, state.t);
     paintVerdict(verdictEls, plan, state.t);

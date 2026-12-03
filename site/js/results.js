@@ -1,10 +1,10 @@
-import { $, esc, fmt, growBars, pct, revealWhenVisible } from "./util.js";
+import { $, esc, fmt, growBars, revealWhenVisible, runGrid } from "./util.js";
 
 function renderDetection(scenarios) {
   $("#detection").innerHTML = scenarios
     .map((s) => `<div class="row">
       <span>${esc(s.name)}</span>
-      <div class="trk" role="img" aria-label="${s.detected} of ${s.runs} runs detected"><div class="fill" data-w="${pct(s.detected, s.runs)}"></div></div>
+      <div class="runs" role="img" aria-label="${s.detected} of ${s.runs} runs detected, ${s.high_severity} high severity">${runGrid(s.detected, s.high_severity, s.runs)}</div>
       <span>${s.detected}/${s.runs} · p50 ${fmt(s.ttd_p50)} s</span>
     </div>`)
     .join("");

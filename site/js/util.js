@@ -9,6 +9,13 @@ export const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 export const pct = (part, whole) => (whole ? Math.round((part / whole) * 1000) / 10 : 0);
 export const pick = (list, rnd) => list[Math.floor(rnd() * list.length)];
 
+export function runGrid(detected, high, runs) {
+  return Array.from({ length: runs }, (_, i) => {
+    const state = i < high ? "high" : i < detected ? "detected" : "missed";
+    return `<i class="run ${state}" style="--i:${i}"></i>`;
+  }).join("");
+}
+
 export function hashString(text) {
   let hash = 2166136261;
   for (const char of text) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
