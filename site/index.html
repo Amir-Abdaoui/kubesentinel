@@ -1,158 +1,360 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KubeSentinel: runtime threat detection for Kubernetes</title>
-<meta name="description" content="eBPF telemetry, hybrid ML detection and automatic quarantine for Kubernetes workloads. Every replayed attack comes from a real benchmark run.">
-<meta name="theme-color" content="#070a1c">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css">
-<script type="module" src="js/main.js"></script>
-</head>
-<body>
-<canvas id="bg" aria-hidden="true"></canvas>
-<a class="skip" href="#main">Skip to content</a>
-<nav aria-label="Primary">
-  <b>KubeSentinel</b>
-  <a href="#pipeline">How it works</a>
-  <a href="#simulation">Simulation</a>
-  <a href="#attack">ATT&amp;CK coverage</a>
-  <a href="#results">Results</a>
-</nav>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KubeSentinel: runtime threat detection for Kubernetes</title>
+    <meta
+      name="description"
+      content="KubeSentinel watches kernel events with eBPF, scores each pod against its own learned behaviour, explains what it sees in ATT&amp;CK terms, and quarantines the pod before the attacker moves."
+    />
+    <meta name="theme-color" content="#070d1a" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap"
+    />
+    <link rel="stylesheet" href="css/site.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
 
-<main id="main">
-  <header class="hero">
-    <h1>Catch the attack inside the container, <span>then cut it off.</span></h1>
-    <p class="lead">KubeSentinel watches kernel events with eBPF, scores each pod against its own learned behaviour, explains what it sees in ATT&amp;CK terms, and quarantines the pod before the attacker moves.</p>
-    <div class="cta">
-      <a class="btn" href="#simulation">Watch a replayed attack</a>
-      <a class="btn alt" href="#attack">Explore ATT&amp;CK coverage</a>
-    </div>
-  </header>
-
-  <section class="kpi-band" aria-label="Benchmark summary">
-    <div class="kpis">
-      <div class="glass kpi"><b id="kpi-detected">…</b><span>attack runs detected in the real benchmark</span></div>
-      <div class="glass kpi"><b id="kpi-ttd">…</b><span>median time to detect, across scenarios</span></div>
-      <div class="glass kpi"><b id="kpi-scenarios">…</b><span>attack scenarios, 8 repetitions each</span></div>
-      <div class="glass kpi"><b id="kpi-benign">…</b><span>benign false alarms per hour, none high severity</span></div>
-    </div>
-  </section>
-
-  <section id="pipeline" aria-labelledby="pipeline-title">
-    <h2 id="pipeline-title">From syscall to quarantine</h2>
-    <p class="sub">Each step is small and testable. The whole chain ran on a real two-node cluster.</p>
-    <ol class="flow">
-      <li class="step"><i>1</i><b>Falco + eBPF</b><span>The kernel reports every exec, connect and file open.</span></li>
-      <li class="step"><i>2</i><b>Webhook</b><span>Token-authenticated events reach the detector.</span></li>
-      <li class="step"><i>3</i><b>Sliding windows</b><span>A ten-second behaviour snapshot per pod.</span></li>
-      <li class="step"><i>4</i><b>Hybrid scoring</b><span>Isolation Forest plus a z-score guard and rules.</span></li>
-      <li class="step"><i>5</i><b>Explain</b><span>ATT&amp;CK technique, CWE and the top deviations.</span></li>
-      <li class="step"><i>6</i><b>Contain</b><span>Label the pod, deny all traffic, save hashed evidence.</span></li>
-    </ol>
-  </section>
-
-  <section id="simulation" aria-labelledby="sim-title">
-    <h2 id="sim-title">Watch an attack get caught and contained</h2>
-    <p class="sub">Each replay plays one recorded benchmark run. The event stream is rebuilt from that run&apos;s window counts. The score, verdict and timings are the recorded values.</p>
-    <p class="note" id="status" role="status"></p>
-
-    <div class="chips" id="scenario-list" role="group" aria-label="Attack scenario"></div>
-
-    <div class="sim-head">
-      <div class="controls">
-        <button class="ctl" id="play" type="button">Play</button>
-        <button class="ctl" id="replay" type="button">Replay</button>
-        <label class="speed">Speed
-          <select class="ctl" id="speed">
-            <option value="1">1×</option>
-            <option value="2">2×</option>
-            <option value="4">4×</option>
-          </select>
-        </label>
+    <header class="site-header" data-open="false">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="KubeSentinel, back to top">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d="M12 2.5 4.5 5.4v5.9c0 4.8 3.2 8.9 7.5 10.2 4.3-1.3 7.5-5.4 7.5-10.2V5.4L12 2.5Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+            <path
+              d="m8.8 12.2 2.2 2.2 4.2-4.4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>KubeSentinel</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav aria-label="Primary">
+          <ul class="nav-links" id="site-nav">
+            <li><a href="#how">How it works</a></li>
+            <li><a href="#simulation">Simulation</a></li>
+            <li><a href="#attack">ATT&amp;CK coverage</a></li>
+            <li><a href="#results">Results</a></li>
+            <li>
+              <a href="https://github.com/Amir-Abdaoui/kubesentinel" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </li>
+            <li>
+              <a
+                href="https://github.com/Amir-Abdaoui/kubesentinel/blob/main/docs/BENCHMARK.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Benchmark report ↗</a
+              >
+            </li>
+          </ul>
+        </nav>
       </div>
-      <p class="clock" id="clock"></p>
-    </div>
+    </header>
 
-    <ol class="stage-list" id="stages">
-      <li class="stage"><b>Baseline</b><span class="stage-t"></span></li>
-      <li class="stage"><b>Syscalls</b><span class="stage-t"></span></li>
-      <li class="stage"><b>Scored</b><span class="stage-t"></span></li>
-      <li class="stage"><b>Explained</b><span class="stage-t"></span></li>
-      <li class="stage"><b>Contained</b><span class="stage-t"></span></li>
-      <li class="stage"><b>Evidence</b><span class="stage-t"></span></li>
-    </ol>
+    <main id="main">
+      <p id="data-error" class="data-error container" role="alert" hidden>
+        The replay data could not be loaded. Regenerate site/data/replay.json and reload the page.
+      </p>
 
-    <div class="sim-grid">
-      <div class="glass">
-        <svg id="cluster" viewBox="0 0 640 420" role="img" aria-labelledby="cluster-title">
-          <title id="cluster-title">Cluster map: four pods, an attacker and the cluster API, updating during the replay</title>
-        </svg>
-        <p class="feed-head"><b>Event stream</b> <span id="window-count"></span></p>
-        <ol class="feed" id="feed" aria-label="Event stream"></ol>
-      </div>
-
-      <div class="glass side">
-        <div class="verdict" id="verdict" data-state="idle" aria-live="polite">
-          <div id="verdict-idle"><p id="verdict-idle-text"></p></div>
-          <div id="verdict-alert" hidden></div>
-        </div>
-
-        <div class="gauge">
-          <div class="gauge-row"><span>Anomaly score</span><span id="gauge-threshold"></span></div>
-          <div class="gauge-track">
-            <div class="gauge-fill" id="gauge-fill"></div>
-            <span class="gauge-mark" id="gauge-mark" aria-hidden="true"></span>
+      <section id="top" class="hero" data-reveal>
+        <div class="container">
+          <h1 class="hero-title" data-reveal-item>
+            <span>Catch the attack</span>
+            <span>inside the container,</span>
+            <span class="accent">then cut it off.</span>
+          </h1>
+          <p class="lede" data-reveal-item>
+            KubeSentinel watches kernel events with eBPF, scores each pod against its own learned behaviour, explains
+            what it sees in ATT&amp;CK terms, and quarantines the pod before the attacker moves.
+          </p>
+          <div class="cta-row" data-reveal-item>
+            <a class="btn btn-outline" href="#simulation">Watch a replayed attack</a>
+            <a class="btn btn-ghost" href="#attack">Explore ATT&amp;CK coverage</a>
           </div>
-          <p class="gauge-value" id="gauge-value"></p>
+          <div class="kpis" data-reveal-item>
+            <div class="kpi kpi--primary">
+              <p class="kpi-value" data-stat="detected">–</p>
+              <p class="kpi-label">attack runs detected in the real benchmark</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-value kpi-value--md" data-stat="ttd">–</p>
+              <p class="kpi-label">median time to detect, across scenarios</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-value kpi-value--md" data-stat="scenarios">–</p>
+              <p class="kpi-label">attack scenarios, 8 repetitions each</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi-value kpi-value--md" data-stat="benign">–</p>
+              <p class="kpi-label">benign false alarms per hour, none high severity</p>
+            </div>
+          </div>
         </div>
+      </section>
 
-        <p class="features-head">Window features <span>log scale, collected so far</span></p>
-        <ul class="features" id="features" aria-label="Window features"></ul>
+      <section id="how" class="section" aria-labelledby="how-title" data-reveal>
+        <div class="container">
+          <header class="section-head" data-reveal-item>
+            <h2 id="how-title" class="section-title">How it works</h2>
+          </header>
+          <ol class="timeline" data-reveal-item>
+            <li>
+              <span class="step-num" aria-hidden="true">1</span>
+              <h3 class="step-title">Falco + eBPF</h3>
+              <p class="step-body">The kernel reports every exec, connect and file open.</p>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">2</span>
+              <h3 class="step-title">Webhook</h3>
+              <p class="step-body">Token-authenticated events reach the detector.</p>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">3</span>
+              <h3 class="step-title">Sliding windows</h3>
+              <p class="step-body">A 10-second behaviour snapshot per pod.</p>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">4</span>
+              <h3 class="step-title">Hybrid scoring</h3>
+              <p class="step-body">IsolationForest, a z-score guard and rules, combined.</p>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">5</span>
+              <h3 class="step-title">Explain</h3>
+              <p class="step-body">The ATT&amp;CK technique, its CWE and the top deviations.</p>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">6</span>
+              <h3 class="step-title">Contain</h3>
+              <p class="step-body">Label the pod, deny all traffic, save hashed evidence.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="simulation" class="section" aria-labelledby="sim-title" data-reveal>
+        <div class="container">
+          <header class="section-head" data-reveal-item>
+            <h2 id="sim-title" class="section-title">Watch an attack get caught and contained</h2>
+            <p class="section-lede">
+              Each replay plays one recorded benchmark run. The score, verdict and timings are the recorded values; the
+              event stream is rebuilt from that run&apos;s process, port and rule data.
+            </p>
+          </header>
+
+          <div id="scenario-picker" class="picker" role="group" aria-label="Attack scenario" data-reveal-item></div>
+
+          <div class="controls" data-reveal-item>
+            <button id="sim-toggle" class="btn btn-ghost" type="button">Pause</button>
+            <button id="sim-restart" class="btn btn-ghost" type="button">Replay</button>
+            <label class="speed">
+              <span>Speed</span>
+              <select id="sim-speed">
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+              </select>
+            </label>
+            <p id="phase-label" class="phase-label"></p>
+          </div>
+
+          <ol id="stepper" class="stepper" aria-label="Replay phases" data-reveal-item>
+            <li data-phase="baseline"><span class="stepper-name">Baseline</span><span class="stepper-time"></span></li>
+            <li data-phase="syscalls"><span class="stepper-name">Syscalls</span><span class="stepper-time"></span></li>
+            <li data-phase="scored"><span class="stepper-name">Scored</span><span class="stepper-time"></span></li>
+            <li data-phase="explained"><span class="stepper-name">Explained</span><span class="stepper-time"></span></li>
+            <li data-phase="contained"><span class="stepper-name">Contained</span><span class="stepper-time"></span></li>
+            <li data-phase="evidence"><span class="stepper-name">Evidence</span><span class="stepper-time"></span></li>
+          </ol>
+
+          <div class="sim-canvas" data-reveal-item>
+            <div class="panel pod-panel">
+              <svg id="pod-graph" class="pod-graph" viewBox="0 0 480 340" role="img" aria-labelledby="pod-graph-title">
+                <title id="pod-graph-title">Cluster map: victim-web under attack from an external attacker</title>
+                <line class="pod-link" x1="240" y1="160" x2="80" y2="80" />
+                <line class="pod-link" x1="240" y1="160" x2="80" y2="240" />
+                <line class="pod-link" x1="240" y1="160" x2="400" y2="80" />
+                <line class="pod-link" x1="240" y1="160" x2="240" y2="40" />
+                <line class="pod-link" x1="240" y1="160" x2="240" y2="270" />
+                <line id="attack-link" class="pod-link pod-link--attack" x1="240" y1="160" x2="410" y2="220" />
+                <text id="cut-label" class="cut-label" x="325" y="182">deny-all</text>
+
+                <g class="pod-node" data-pod="kube-apiserver" transform="translate(240 40)">
+                  <circle r="20" />
+                  <text class="pod-name" y="38">kube-apiserver</text>
+                  <text class="pod-state" y="53" data-pod-state>control plane</text>
+                </g>
+                <g class="pod-node" data-pod="api-client" transform="translate(80 80)">
+                  <circle r="20" />
+                  <text class="pod-name" y="38">api-client</text>
+                  <text class="pod-state" y="53" data-pod-state>healthy</text>
+                </g>
+                <g class="pod-node" data-pod="poller" transform="translate(400 80)">
+                  <circle r="20" />
+                  <text class="pod-name" y="38">poller</text>
+                  <text class="pod-state" y="53" data-pod-state>healthy</text>
+                </g>
+                <g class="pod-node" data-pod="worker" transform="translate(80 240)">
+                  <circle r="20" />
+                  <text class="pod-name" y="38">worker</text>
+                  <text class="pod-state" y="53" data-pod-state>healthy</text>
+                </g>
+                <g class="pod-node" data-pod="node-host" transform="translate(240 270)">
+                  <circle r="20" />
+                  <text class="pod-name" y="38">node host</text>
+                  <text class="pod-state" y="53" data-pod-state>host</text>
+                </g>
+                <g class="pod-node pod-node--victim" data-pod="victim-web" transform="translate(240 160)">
+                  <circle r="20" />
+                  <text class="pod-name" y="38">victim-web</text>
+                  <text class="pod-state" y="53" data-pod-state>healthy</text>
+                </g>
+                <g class="pod-node pod-node--attacker" data-pod="attacker" transform="translate(410 220)">
+                  <circle r="20" />
+                  <text class="pod-name" y="38">attacker</text>
+                  <text class="pod-state" y="53" data-pod-state>external</text>
+                </g>
+              </svg>
+
+              <div class="event-panel">
+                <div class="panel-head">
+                  <span>Event stream</span>
+                  <span id="event-count">0 events</span>
+                </div>
+                <ol id="event-list" class="event-list" aria-label="Event stream"></ol>
+              </div>
+            </div>
+
+            <aside class="panel verdict-panel" aria-label="Verdict">
+              <div class="panel-head">
+                <span>Anomaly score</span>
+                <span>threshold <span id="threshold-value"></span></span>
+              </div>
+              <p id="score-value" class="score-value">0.000</p>
+              <div id="score-track" class="score-track">
+                <span id="score-fill" class="score-fill"></span>
+                <span class="score-threshold" aria-hidden="true"></span>
+              </div>
+              <p id="verdict" class="verdict" role="status">waiting for scored window</p>
+              <p id="verdict-detail" class="verdict-detail"></p>
+
+              <h3 class="subhead">Window features</h3>
+              <ul id="features" class="features"></ul>
+              <p class="scale-note">log scale, collected so far</p>
+            </aside>
+          </div>
+
+          <p class="caption" data-reveal-item>
+            This is a recorded replay of one benchmark run, not a live cluster. Healthy pods show baseline heartbeats
+            that are the same in every replay.
+          </p>
+        </div>
+      </section>
+
+      <section id="attack" class="section" aria-labelledby="attack-title" data-reveal>
+        <div class="container">
+          <header class="section-head" data-reveal-item>
+            <h2 id="attack-title" class="section-title">ATT&amp;CK coverage</h2>
+            <p class="section-lede">
+              Every technique the detector can emit, with its measured result. Select a tile to replay its scenario.
+            </p>
+          </header>
+          <div class="matrix-status" data-reveal-item>
+            <p id="session-count" class="session-count">Detections replayed this session: 0</p>
+            <p class="legend">Cyan bar: detected. Green bar: high severity (the auto-quarantine gate).</p>
+          </div>
+          <div id="matrix" data-reveal-item></div>
+
+          <div class="uncovered" data-reveal-item>
+            <h3 class="subhead">Not covered yet</h3>
+            <p class="uncovered-note">
+              Detecting these requires kernel-level process lineage or image provenance data — on the roadmap.
+            </p>
+            <ul id="uncovered" class="pill-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="section" aria-labelledby="results-title" data-reveal>
+        <div class="container">
+          <header class="section-head" data-reveal-item>
+            <h2 id="results-title" class="section-title">What the benchmark measured</h2>
+            <p class="section-lede">
+              Real cluster, dry-run responder, 8 repetitions per scenario, 30 minutes of benign traffic. Every number is
+              measured.
+            </p>
+          </header>
+
+          <div class="results-grid" data-reveal-item>
+            <div>
+              <h3 class="subhead">Detection per scenario</h3>
+              <div id="detection-bars"></div>
+            </div>
+
+            <div>
+              <h3 class="subhead">Containment on the cluster</h3>
+              <div id="containment-grid" class="containment-grid"></div>
+              <p id="containment-caption" class="caption"></p>
+
+              <div id="benign-block" class="results-block"></div>
+
+              <div class="results-block">
+                <h3 class="subhead">Offline false alarms</h3>
+                <div id="offline-rows"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <p class="brand brand--footer">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M12 2.5 4.5 5.4v5.9c0 4.8 3.2 8.9 7.5 10.2 4.3-1.3 7.5-5.4 7.5-10.2V5.4L12 2.5Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>KubeSentinel</span>
+          </p>
+          <p class="footer-note">An ENISo cybersecurity engineering project. Lab environment only.</p>
+        </div>
+        <ul class="footer-links">
+          <li>
+            <a href="https://github.com/Amir-Abdaoui/kubesentinel" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/Amir-Abdaoui/kubesentinel/blob/main/docs/BENCHMARK.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Benchmark report ↗</a
+            >
+          </li>
+        </ul>
       </div>
-    </div>
-    <p class="note" id="sim-note"></p>
-  </section>
-
-  <section id="attack" aria-labelledby="attack-title">
-    <h2 id="attack-title">ATT&amp;CK coverage</h2>
-    <p class="sub">Every technique the detector can emit, with its measured result in the benchmark. Select a tile to replay its scenario. A tile lights up when a replay detects it.</p>
-    <div class="matrix-meta">
-      <span id="session-count">Detections replayed this session: 0</span>
-      <span>Ice bar: detected. Green bar: high severity, the auto-quarantine gate. Counts cover the scenario where each technique is primary.</span>
-    </div>
-    <div class="matrix" id="matrix"></div>
-    <div class="uncovered">
-      <h3>Not covered yet</h3>
-      <p class="sub">ATT&amp;CK for Containers tactics without a detector. Listed so the gap stays visible.</p>
-      <ul id="uncovered"></ul>
-    </div>
-  </section>
-
-  <section id="results" aria-labelledby="results-title">
-    <h2 id="results-title">What the benchmark measured</h2>
-    <p class="sub">Real cluster, dry-run responder, 8 repetitions per scenario, 30 minutes of benign traffic. Every bar is measured.</p>
-    <div class="res">
-      <div class="glass">
-        <h3>Detection per scenario</h3>
-        <div id="detection"></div>
-        <p class="note" id="detection-note"></p>
-      </div>
-      <div class="glass">
-        <h3>Containment on the cluster</h3>
-        <div class="stat-grid" id="containment"></div>
-        <p class="note" id="containment-note"></p>
-        <h3>Benign traffic</h3>
-        <div id="benign"></div>
-        <h3>Offline false alarms</h3>
-        <div id="fp"></div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>KubeSentinel, an ENISo cybersecurity engineering project. Lab environment only: the attack scripts and the vulnerable workload must never run on a cluster you do not own.</footer>
-</body>
+    </footer>
+  </body>
 </html>

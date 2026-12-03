@@ -1,56 +1,83 @@
-import { $, esc, fmt, growBars, pct, revealWhenVisible } from "./util.js";
+import { el } from './util.js';
 
-function renderDetection(scenarios) {
-  $("#detection").innerHTML = scenarios
-    .map((s) => `<div class="row">
-      <span>${esc(s.name)}</span>
-      <div class="trk" role="img" aria-label="${s.detected} of ${s.runs} runs detected"><div class="fill" data-w="${pct(s.detected, s.runs)}"></div></div>
-      <span>${s.detected}/${s.runs} · p50 ${fmt(s.ttd_p50)} s</span>
-    </div>`)
-    .join("");
+export function initResults(data) {
+  renderDetection(data.scenarios);
+  renderContainment(data.containment, data.scenarios);
+  renderBenign(data.benign);
+  renderOffline(data.offline_false_alarms);
 }
 
-function renderContainment(containment) {
-  const stats = [
-    [`${containment.labelled}/${containment.runs}`, "pods labelled by the responder"],
-    [`${containment.cut}/${containment.runs}`, "network cuts measured"],
-    [`${containment.evidence_verified}/${containment.runs}`, "evidence snapshots with verified SHA-256"],
-    [`${fmt(containment.label_median_s, 2)} s`, "median attack start to label"],
-    [`${fmt(containment.cut_median_s, 2)} s`, "median attack start to network cut"],
+function renderDetection(scenarios) {
+  const list = document.getElementById('detection-bars');
+  list.replaceChildren(
+    ...scenarios.map((scenario) => {
+      const row = el('div', 'detect-row');
+      const track = el('span', 'track');
+      const fill = el('span', 'bar-fill');
+      fill.style.setProperty('--value', String((scenario.detected / scenario.runs) * 100));
+      track.append(fill);
+      row.append(
+        el('span', 'detect-name', scenario.name),
+        track,
+        el('span', 'detect-value', `${scenario.detected}/${scenario.runs} · p50 ${scenario.ttd_p50.toFixed(1)} s`),
+      );
+      return row;
+    }),
+  );
+}
+
+function renderContainment(containment, scenarios) {
+  const scenario = scenarios.find((item) => item.key === containment.scenario);
+  const runs = containment.runs;
+  const cells = [
+    [`${containment.labelled}/${runs}`, 'pods labelled'],
+    [`${containment.cut}/${runs}`, 'network cuts'],
+    [`${containment.evidence_verified}/${runs}`, 'evidence snapshots'],
+    [`${containment.label_median_s.toFixed(2)} s`, 'median to label'],
+    [`${containment.cut_median_s.toFixed(2)} s`, 'median to network cut'],
+    [`+${containment.cut_offset_median_s.toFixed(2)} s`, 'median cut after label'],
   ];
-  $("#containment").innerHTML = stats
-    .map(([value, label]) => `<div class="stat"><b>${esc(value)}</b><span>${esc(label)}</span></div>`)
-    .join("");
-  $("#containment-note").textContent = `Reverse shell on the cluster in enforce mode, ${containment.runs} runs, measured in data/containment_raw.json.`;
+
+  document.getElementById('containment-grid').replaceChildren(
+    ...cells.map(([value, label]) => {
+      const cell = el('div', 'stat-cell');
+      cell.append(el('span', 'stat-num', value), el('span', 'stat-label', label));
+      return cell;
+    }),
+  );
+  document.getElementById('containment-caption').textContent =
+    `${scenario.name} on the cluster in enforce mode, ${runs} runs.`;
 }
 
 function renderBenign(benign) {
-  const verdict = benign.high === 0 ? "none would have been quarantined" : `${benign.high} high severity`;
-  const labels = Object.entries(benign.labels).map(([label, count]) => `${label} (${count})`).join(", ");
-  $("#benign").innerHTML = `<p class="stat-line"><b>${benign.alerts}</b> alerts in ${fmt(benign.minutes)} minutes of benign traffic: <b>${fmt(benign.per_hour)} per hour</b>, ${esc(verdict)}.</p>
-    <p class="note">${esc(labels)}</p>`;
+  const types = Object.entries(benign.labels)
+    .map(([name, count]) => `${name} (${count})`)
+    .join(', ');
+  const block = document.getElementById('benign-block');
+  const quarantined = benign.high === 0 ? 'none' : String(benign.high);
+
+  block.replaceChildren(
+    el('h3', 'subhead', 'Benign traffic'),
+    el(
+      'p',
+      null,
+      `${benign.alerts} alerts in ${benign.minutes} minutes of benign traffic: ${benign.per_hour.toFixed(1)} per hour, ${quarantined} would have been quarantined.`,
+    ),
+    el('p', 'detail', `Types: ${types}.`),
+  );
 }
 
-function renderOfflineFalseAlarms(rows) {
-  $("#fp").innerHTML = rows
-    .map(([name, rate, count]) => `<div class="row">
-      <span>${esc(name)}</span>
-      <div class="trk" role="img" aria-label="${esc(count)}"><div class="fill ${rate > 0 ? "bad" : "ok"}" data-w="${Math.max(rate, 1)}"></div></div>
-      <span>${esc(count)}</span>
-    </div>`)
-    .join("");
-}
-
-export function renderResults(data) {
-  const { meta, scenarios } = data;
-  renderDetection(scenarios);
-
-  const notContained = scenarios.filter((s) => s.high_severity < s.runs).map((s) => s.name);
-  $("#detection-note").textContent = `Detected: at least one alert in the window. Labelled: the expected ATT&CK technique (${meta.labelled_runs}/${meta.attack_runs}). Time to detect is measured from the attack start.${notContained.length ? ` Medium severity, so no automatic quarantine for: ${notContained.join(", ")}.` : ""}`;
-
-  renderContainment(data.containment);
-  renderBenign(data.benign);
-  renderOfflineFalseAlarms(data.offline_false_alarms);
-
-  revealWhenVisible($("#results"), () => growBars($("#results")));
+function renderOffline(rows) {
+  const list = document.getElementById('offline-rows');
+  list.replaceChildren(
+    ...rows.map(([name, percent, label]) => {
+      const row = el('div', 'offline-row');
+      const track = el('span', 'track');
+      const fill = el('span', 'bar-fill');
+      fill.style.setProperty('--value', String(percent));
+      track.append(fill);
+      row.append(el('span', 'detect-name', name), track, el('span', 'offline-value', label));
+      return row;
+    }),
+  );
 }
