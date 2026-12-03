@@ -226,9 +226,12 @@ export function initSimulation(data) {
     } else if (t < timeline.scored) {
       setVerdict('waiting for scored window', 'pending', 'Collecting a 10-second behaviour window for victim-web.');
     } else {
-      const crossed = run.score >= threshold ? 'The ML score crossed the threshold.' : 'The ML score stayed below the threshold.';
+      const gate =
+        run.score >= threshold
+          ? 'The ML score crossed the displayed threshold.'
+          : 'The ML score is below the displayed threshold; the alert came from the hybrid gate (model flag, two or more rules, or one strong rule).';
       const rules = run.rules.length ? `Rules matched: ${run.rules.join(', ')}.` : 'No rules matched in this run.';
-      setVerdict('ANOMALY DETECTED', 'detected', `${crossed} ${rules}`);
+      setVerdict('ANOMALY DETECTED', 'detected', `${gate} ${rules}`);
     }
   }
 
