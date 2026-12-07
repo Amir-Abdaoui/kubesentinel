@@ -15,7 +15,7 @@
 <canvas id="bg" aria-hidden="true"></canvas>
 <a class="skip" href="#main">Skip to content</a>
 <nav aria-label="Primary">
-  <b>KubeSentinel</b>
+  <b><i class="mark" aria-hidden="true"></i>KubeSentinel</b>
   <a href="#pipeline">How it works</a>
   <a href="#simulation">Simulation</a>
   <a href="#attack">ATT&amp;CK coverage</a>
@@ -34,7 +34,7 @@
 
   <section class="kpi-band" aria-label="Benchmark summary">
     <div class="kpis">
-      <div class="glass kpi"><b id="kpi-detected">…</b><span>attack runs detected in the real benchmark</span></div>
+      <div class="glass kpi kpi-hero"><b id="kpi-detected">…</b><span>attack runs detected in the real benchmark</span></div>
       <div class="glass kpi"><b id="kpi-ttd">…</b><span>median time to detect, across scenarios</span></div>
       <div class="glass kpi"><b id="kpi-scenarios">…</b><span>attack scenarios, 8 repetitions each</span></div>
       <div class="glass kpi"><b id="kpi-benign">…</b><span>benign false alarms per hour, none high severity</span></div>
@@ -42,6 +42,7 @@
   </section>
 
   <section id="pipeline" aria-labelledby="pipeline-title">
+    <p class="eyebrow">Pipeline</p>
     <h2 id="pipeline-title">From syscall to quarantine</h2>
     <p class="sub">Each step is small and testable. The whole chain ran on a real two-node cluster.</p>
     <ol class="flow">
@@ -55,6 +56,7 @@
   </section>
 
   <section id="simulation" aria-labelledby="sim-title">
+    <p class="eyebrow">Live replay</p>
     <h2 id="sim-title">Watch an attack get caught and contained</h2>
     <p class="sub">Each replay plays one recorded benchmark run. The event stream is rebuilt from that run&apos;s window counts. The score, verdict and timings are the recorded values.</p>
     <p class="note" id="status" role="status"></p>
@@ -130,12 +132,19 @@
   </section>
 
   <section id="attack" aria-labelledby="attack-title">
+    <p class="eyebrow">Coverage map</p>
     <h2 id="attack-title">ATT&amp;CK coverage</h2>
     <p class="sub">Every technique the detector can emit, with its measured result in the benchmark. Select a tile to replay its scenario. A tile lights up when a replay detects it.</p>
     <div class="matrix-meta">
       <span id="session-count">Detections replayed this session: 0</span>
-      <span>Each cell is one benchmark run. Cyan: detected. Green: high severity, the auto-quarantine gate. Grey: missed. Counts cover the scenario where each technique is primary.</span>
     </div>
+    <ul class="legend-tiles" aria-label="Matrix key">
+      <li><i class="sw sw-high"></i>high severity in every run (auto-quarantine)</li>
+      <li><i class="sw sw-detected"></i>detected, not always high severity</li>
+      <li><i class="sw sw-missed"></i>missed in every run</li>
+      <li><i class="sw sw-none"></i>benign traffic only, no attack scenario</li>
+    </ul>
+    <p class="note">Each tile's badge shows detected runs out of total runs for its primary scenario.</p>
     <div class="matrix" id="matrix"></div>
     <div class="uncovered">
       <h3>Not covered yet</h3>
@@ -145,6 +154,7 @@
   </section>
 
   <section id="results" aria-labelledby="results-title">
+    <p class="eyebrow">Benchmark</p>
     <h2 id="results-title">What the benchmark measured</h2>
     <p class="sub">Real cluster, dry-run responder, 8 repetitions per scenario, 30 minutes of benign traffic. Every bar is measured.</p>
     <div class="res">

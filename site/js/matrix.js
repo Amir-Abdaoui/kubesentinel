@@ -1,23 +1,30 @@
-import { $, $$, esc, fmt, runGrid } from "./util.js";
+import { $, $$, esc, fmt } from "./util.js";
+
+function coverageState(technique) {
+  if (technique.detected === 0) return "missed";
+  if (technique.high_severity === technique.runs) return "high";
+  return "detected";
+}
 
 function tileMarkup(technique, data, scenarioNames) {
-  const heading = `<span class="tid">${esc(technique.id)}</span><span class="tname">${esc(technique.name)}</span><span class="tcwe">${esc(technique.cwe)}</span>`;
+  const id = esc(technique.id);
+  const name = esc(technique.name);
 
   if (!technique.runs) {
     const benignCount = data.benign.techniques[technique.id] ?? 0;
-    return `<article class="tile static" data-tid="${esc(technique.id)}">${heading}
-      <p class="tile-note">Seen only on benign traffic: ${benignCount} alert${benignCount === 1 ? "" : "s"} in ${fmt(data.benign.minutes)} min. No attack scenario yet.</p>
+    const label = `${technique.id} ${technique.name}: no attack scenario yet. ${benignCount} benign alert${benignCount === 1 ? "" : "s"} in ${fmt(data.benign.minutes)} minutes.`;
+    return `<article class="tile tile-none" data-tid="${id}" title="${esc(label)}" aria-label="${esc(label)}">
+      <span class="tid">${id}</span><span class="tname">${name}</span>
     </article>`;
   }
 
   const primary = data.scenarios.find((s) => s.expected[0] === technique.id);
-  return `<button type="button" class="tile" data-tid="${esc(technique.id)}" data-scenario="${esc(primary.key)}">
-    ${heading}
-    <span class="tstat"><span>Detected</span><b>${technique.detected}/${technique.runs}</b></span>
-    <span class="tstat"><span>High severity</span><b>${technique.high_severity}/${technique.runs}</b></span>
-    <span class="runs" role="img" aria-label="${technique.detected} of ${technique.runs} runs detected, ${technique.high_severity} high severity">${runGrid(technique.detected, technique.high_severity, technique.runs)}</span>
-    <span class="tfoot">p50 ${fmt(technique.ttd_p50)} s · Replay ${esc(scenarioNames[primary.key])} →</span>
-    <span class="tile-hits" hidden>Detected in replay ×<span></span></span>
+  const label = `${technique.id} ${technique.name}: detected in ${technique.detected} of ${technique.runs} runs, high severity in ${technique.high_severity}. Median time to detect ${fmt(technique.ttd_p50)} s. Select to replay ${scenarioNames[primary.key]}.`;
+  return `<button type="button" class="tile tile-${coverageState(technique)}" data-tid="${id}" data-scenario="${esc(primary.key)}" title="${esc(label)}" aria-label="${esc(label)}">
+    <span class="tbadge">${technique.detected}/${technique.runs}</span>
+    <span class="tid">${id}</span>
+    <span class="tname">${name}</span>
+    <span class="tile-hits" hidden>Replayed ×<span></span></span>
   </button>`;
 }
 
@@ -58,5 +65,4 @@ export function renderMatrix(data) {
       }
     }
   });
-
 }

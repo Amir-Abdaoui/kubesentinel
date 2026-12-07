@@ -69,12 +69,29 @@ function drawCross(parent, fromId, toId) {
   return group;
 }
 
+function regularPolygonPoints(radius, sides, rotationDeg) {
+  return Array.from({ length: sides }, (_, i) => {
+    const angle = ((rotationDeg + (360 / sides) * i) * Math.PI) / 180;
+    return `${(radius * Math.cos(angle)).toFixed(2)},${(radius * Math.sin(angle)).toFixed(2)}`;
+  }).join(" ");
+}
+
+function drawBody(group, kind, radius) {
+  if (kind === "pod") {
+    return svgEl("rect", { class: "body", x: -radius, y: -radius, width: radius * 2, height: radius * 2, rx: 14 }, group);
+  }
+  if (kind === "external") {
+    return svgEl("polygon", { class: "body", points: regularPolygonPoints(radius, 4, 45) }, group);
+  }
+  return svgEl("polygon", { class: "body", points: regularPolygonPoints(radius, 6, 30) }, group);
+}
+
 function drawNode(parent, id, node) {
   const radius = node.kind === "pod" ? 34 : 28;
   const group = svgEl("g", { class: `node ${node.kind}`, transform: `translate(${node.x} ${node.y})`, "data-id": id }, parent);
   svgEl("circle", { class: "halo", r: radius }, group);
   svgEl("circle", { class: "shield", r: radius + 12 }, group);
-  svgEl("circle", { class: "body", r: radius }, group);
+  drawBody(group, node.kind, radius);
   svgEl("text", { class: "name", y: radius + 24, "text-anchor": "middle" }, group).textContent = node.label;
   const status = svgEl("text", { class: "status", y: radius + 44, "text-anchor": "middle" }, group);
   status.textContent = node.idle;
